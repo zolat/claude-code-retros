@@ -1,0 +1,12 @@
+{
+  "description": "Auto-capture retrospective at session end via fork-resumed claude subprocess.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/hooks/auto-retro-stop.sh" }
+        ]
+      }
+    ]
+  }
+}

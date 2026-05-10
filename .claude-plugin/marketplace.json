@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-code-retros",
+  "description": "Local marketplace for the retros plugin — auto-capture session retrospectives at end of substantive Claude Code sessions, then review/action them via /retro.",
+  "owner": {
+    "name": "zolat"
+  },
+  "plugins": [
+    {
+      "name": "retros",
+      "description": "Auto-captures a retrospective at the end of every substantive Claude Code session via a Stop hook + fork-resumed `claude -p` subprocess. Provides /retro for scrum-style review of accumulated retros and proposed structural follow-ups.",
+      "source": "./retros",
+      "version": "0.1.0",
+      "category": "productivity",
+      "tags": ["retrospective", "hook", "workflow", "review"]
+    }
+  ]
+}
