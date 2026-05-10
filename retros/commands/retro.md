@@ -17,7 +17,26 @@ Bias toward action behind a clear diagnosis, not toward open-ended discussion. A
 
 ## Step 1 — Load and group
 
-Read all files in `~/.claude/retros/` that do NOT contain a `## Processed:` section.
+Retros are **project-scoped**. Determine the directory to scan:
+
+```bash
+# Default: current project's .claude/retros/, or user-level if no project root.
+# --global flag (anywhere in the user's invocation arguments) → always user-level.
+project_root=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -n "$project_root" ] && ! echo "$ARGUMENTS" | grep -q -- '--global'; then
+  retro_dir="$project_root/.claude/retros"
+  scope="project ($(basename "$project_root"))"
+else
+  retro_dir="$HOME/.claude/retros"
+  scope="global (user-level)"
+fi
+```
+
+State the scope you're using upfront ("Reviewing retros for project X" or "Reviewing user-level retros") so the user knows what bucket they're seeing.
+
+You **never** scan another project's `.claude/retros/`. If the user wants to review across projects, they `cd` to that project and re-invoke.
+
+Read all files in `$retro_dir` that do NOT contain a `## Processed:` section.
 
 If zero unprocessed retros exist, report that and stop.
 

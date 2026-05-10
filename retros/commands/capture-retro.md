@@ -13,14 +13,21 @@ You are writing a retrospective on the Claude Code session you just completed.
 
 Choose a short kebab-case identifier (3-5 words) for the body of work this session contributed to. Examples: `auth-refactor-token-rotation`, `snowflake-pipeline-migration`, `openrct2-ride-pricing`, `claude-code-retro-system`.
 
-The Topic slug is what links related retros across sessions, so prefer reusing an existing one if it applies. Briefly check `~/.claude/retros/` for recent retros from the same CWD or branch — if one matches the current work, reuse its Topic slug verbatim.
+The Topic slug is what links related retros across sessions, so prefer reusing an existing one if it applies. Briefly check the retros dir (computed in Step 2) for recent retros from this same project — if one matches the current work, reuse its Topic slug verbatim.
 
 ## Step 2 — Compute the file path
 
-Run via Bash:
+Retros are **project-scoped** when the session is inside a git repo, and fall back to user-level otherwise. Run via Bash:
 
 ```bash
-echo ~/.claude/retros/$(date +%Y-%m-%d-%H%M%S)-<topic-slug>.md
+project_root=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -n "$project_root" ]; then
+  retro_dir="$project_root/.claude/retros"
+else
+  retro_dir="$HOME/.claude/retros"
+fi
+mkdir -p "$retro_dir"
+echo "$retro_dir/$(date +%Y-%m-%d-%H%M%S)-<topic-slug>.md"
 ```
 
 Substitute your slug for `<topic-slug>`. The timestamp guarantees uniqueness even if you write multiple retros for the same topic in one day.
