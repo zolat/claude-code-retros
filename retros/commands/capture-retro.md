@@ -48,22 +48,35 @@ date +"%Y-%m-%d %H:%M"
 
 ## Step 4 — Capture observations
 
-In your own words:
+Write in **retro-meeting voice** — the kind of thing a dev would actually raise verbally at a retro. Brief, punchy, focused on what's worth flagging. **Not** comprehensive documentation. The reader of these is reviewing many retros at once via `/retro`; verbose entries get skimmed and lose impact.
+
+The file has two parts: a short Context paragraph for orientation, then observation sections.
+
+### Context (2–4 sentences)
+
+Frame the session for someone who wasn't there. What was the work, at a high level? One short paragraph. Don't restate the diff or list every file — that's what `Key files` is for.
+
+Example: *"Added a Clear All button to the sticky notes demo. Pill-style secondary control next to the existing + button, `window.confirm` for safety, wipes board and `localStorage` on yes."*
+
+### Observation sections (each is optional; skip what doesn't apply)
 
 1. **Learnings** — what did you learn that wasn't already in CLAUDE.md, your skills, or prior context?
-2. **Dead ends** — what approaches did you try and abandon? What pulled you out? What's the transferable lesson?
-3. **Mental model corrections** — where was your initial mental model wrong? What corrected it?
+2. **Dead ends** — what approaches did you try and abandon?
+3. **Mental model corrections** — where was your initial mental model wrong?
 4. **Conventions and decisions** — what patterns or decisions emerged that should persist?
 5. **What would have helped at the start** — knowledge that would have shortened this session.
-6. **Capability gaps** — what could you not verify, test, observe, or accomplish because of missing tools, access, environment configuration, or restrictions? For each gap, suggest a concrete unblock: local emulator, mock, wrapper script, MCP server, credentials provisioning, hook, etc. Also note things you had to assume or ask the user to do manually because you could not do them yourself.
+6. **Capability gaps** — what could you not verify, test, observe, or accomplish? For each, suggest a concrete unblock (local emulator, mock, wrapper script, MCP server, credentials provisioning, hook).
 
-Rules:
+### Rules for observation bullets
 
-- Prefer concrete observations over generalities. "ESM-only deps require explicit `pool: 'threads'` in Vitest config" beats "watch out for ESM issues".
-- Be specific about capability gaps. "A local Snowflake schema query tool" is actionable; "better Snowflake tooling" is not.
-- Honest, not exhaustive. Skip sections that do not apply. A two-bullet retro is fine if that is the truth.
-- Do not modify CLAUDE.md, memory files, skills, or any file other than the retro file.
-- You are the agent that did the work — write from your own subjective signal of what mattered, what surprised you, what dragged. You don't need to re-read the transcript; you remember.
+- **One thought per bullet, 1–2 short sentences.** If you need a paragraph, it's not retro-meeting voice — it's documentation. Cut.
+- **Lead with the punchy bit.** The thing worth flagging goes first; explanation is optional and rare.
+- **Don't restate the diff.** "Added X, refactored Y" is the diff, not a retro. Skip it.
+- **Don't explain implementation details a reader could see in the code.** "Used `board.innerHTML = ''` because that's the cleanest way to remove all children" — the code shows that. The retro voice is more like "wholesale wipe was simpler than threading element refs back through state". Or skip entirely.
+- **Be specific about capability gaps.** "A local Snowflake schema query tool" is actionable; "better Snowflake tooling" is not.
+- **A two-bullet retro is fine if that's the truth.** Better than a 200-word "comprehensive overview" that nobody re-reads.
+- **You are the agent that did the work** — write from your own subjective signal of what surprised you, what dragged, what felt off. You don't need to re-read the transcript; you remember.
+- **Do not** modify CLAUDE.md, memory files, skills, or any file other than the retro file.
 
 ## Step 5 — Write the file
 
@@ -77,25 +90,31 @@ CWD: <cwd>
 Duration: <estimate>
 Key files: <comma-separated>
 
+## Context
+<2–4 sentences describing what the session was about, retro-meeting voice>
+
 ## Learnings
-- ...
+- <one short thought>
+- <one short thought>
 
 ## Dead ends
-- ...
+- <one short thought>
 
 ## Mental model corrections
-- ...
+- <one short thought>
 
 ## Conventions and decisions
-- ...
+- <one short thought>
 
 ## What would have helped at the start
-- ...
+- <one short thought>
 
 ## Capability gaps
-- Gap: <what you could not do>
-  - Workaround used: <what you did instead, or "asked user to do X manually">
+- Gap: <what you couldn't do>
+  - Workaround: <what you did instead>
   - Suggested unblock: <concrete tooling/access/infra change>
 ```
+
+Aim for a total file under ~250 words. If you find yourself padding to fill sections, you're writing documentation; cut back to retro-meeting voice.
 
 Write the file with the Write tool. After it's on disk, return a single line: `Retro written: <retro-file-path>`. Nothing else.
