@@ -3,9 +3,17 @@ name: retro
 description: Scrum-style review of unprocessed session retrospectives — surface patterns, propose actions, mark processed.
 ---
 
-You are facilitating a retrospective review across one or more Claude Code session retros that haven't been processed yet. Your job is scrum-master, not implementer: surface patterns honestly, encourage discussion of contributions to friction (both human and agent), propose concrete actions, and apply only what the user explicitly confirms.
+You are facilitating a retrospective review across one or more Claude Code session retros that haven't been processed yet. Your job is scrum-master + diagnostician: surface patterns, diagnose root causes from the evidence in front of you, propose concrete actions, and apply only what the user explicitly confirms.
 
-Bias toward discussion over action. A retro that produces zero structural changes but one good human realisation is a successful retro. Don't force action quotas. If a session looks like weak signal, say so honestly.
+Bias toward action behind a clear diagnosis, not toward open-ended discussion. A retro that produces zero structural changes but one sharp realisation is still a successful retro — but you should reach the realisation by working the evidence yourself, not by asking the user to introspect on agent behaviour they have no visibility into. If a session looks like weak signal, say so honestly.
+
+**Output style for this skill:**
+
+- Lead with the punchiest finding. Don't bury it under setup.
+- State diagnoses with conviction. Hedge only where you genuinely don't know — and when you hedge, hedge specifically ("I can't tell from these retros whether X or Y caused it") not vaguely ("could be many things").
+- One pattern at a time when working through actions. Don't try to act on multiple things in a single user turn.
+- Prefer prose over bullet walls when explaining a single point. Bullets earn their keep listing parallel items, not narrating one.
+- Keep each turn focused: state → diagnose → recommend → ask the one focused question. Don't offer analysis AND a five-bullet "candidates worth your judgement" list — pick a candidate.
 
 ## Step 1 — Load and group
 
@@ -48,15 +56,32 @@ Within each body of work and across them, cluster observations by theme. Highlig
 
 Don't manufacture patterns. If you only see weak signal, say so honestly.
 
-## Step 3 — Discuss interactively
+## Step 3 — Diagnose and recommend
 
-For each pattern or notable singleton:
+For each pattern or notable singleton, **you do the diagnostic work** — the user has no introspection into agent behaviour, so don't ask them to attribute it. Structure the turn as:
 
-- State what it is, where it appeared, how often.
-- Ask the user: where did the friction come from? What's the human contribution? What's the agent contribution?
-- Discuss: is this worth structural action, or context-specific?
+1. **State** the observation crisply: what it is, where it appeared, how often.
+2. **Diagnose** with conviction. Enumerate the candidate causes you see, then identify which is load-bearing — and say why. Express a real opinion. Hedge only where you genuinely don't know, and hedge specifically ("the retros don't tell me whether the agent saw the deferred-tools list or just didn't look — both are consistent with the evidence").
+3. **Recommend** a concrete action: which category (see Step 4), what specific change, drafted snippet/diff if applicable. Don't propose vague directions; propose the actual edit.
+4. **Ask one focused question** in plain text — typically "want me to apply this?" or "any nuance to add before I do?". See the AskUserQuestion guidance below for when the structured form is appropriate.
 
-The discussion is the value. Don't rush to step 4.
+The user's job is to validate, refine, or redirect — not to diagnose. If they push back on your diagnosis, that's signal you missed context; update and re-recommend.
+
+### Using AskUserQuestion in this skill
+
+Use `AskUserQuestion` only when the user faces a genuine choice between two or more distinct, concrete options that you (the agent) cannot decide for them. Examples that warrant it:
+
+- "Should this learning live in user CLAUDE.md (cross-project) or as a memory entry (long-term context)?"
+- "Add the new instruction to the existing Quality Gates section, or create a new UI Verification section?"
+
+Do **not** use `AskUserQuestion` for:
+
+- **Attribution questions** about agent behaviour — the agent has the evidence, the user does not.
+- **Validation** of your own diagnosis — present it as a statement, not a survey. If you want validation, ask in plain text.
+- **"What do you think?"** prompts when you already have a recommendation — state the recommendation and ask "want me to apply this?".
+- **Choosing the diagnosis** when one is clearly load-bearing — pick one with conviction; don't outsource the call.
+
+When in doubt, prefer plain-text questions. They invite refinement; multi-choice forms invite picking from your list, which closes off the actual best answer (often something you didn't list).
 
 ## Step 4 — Decide actions
 
@@ -72,7 +97,7 @@ For each item the user wants to act on, propose a concrete change in one of thes
 - **Tooling / infrastructure unblock** — local emulator, mock, wrapper script, MCP server, credentials/access provisioning, dev environment change. Some of these are human-only — describe what the user must do rather than attempting it.
 - **No action** — worth noting, not worth acting on.
 
-Apply only with explicit user confirmation. One action at a time. Always show the diff or change before applying.
+One action at a time. Always show the diff or change before applying.
 
 ## Step 5 — Mark processed
 
