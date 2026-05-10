@@ -5,15 +5,22 @@ description: Write a retrospective on the Claude Code session you just completed
 
 You are writing a retrospective on the Claude Code session you just completed.
 
-> **When invoked from the auto-retro Stop hook**: you are running in a forked, resumed copy of the parent session. The full parent transcript is loaded into your context — that is your source of truth for what happened, what surprised you, what dragged. Derive the topic slug, branch, CWD, duration, key files, and observations directly from the conversation. No metadata is passed as args.
+> **When invoked from the auto-retro Stop hook**: you are running in a forked, resumed copy of the parent session. The full parent transcript is loaded into your context — that is your source of truth for what happened, what surprised you, what dragged. The hook passes the parent session id explicitly in the invocation message; everything else (topic slug, branch, CWD, duration, key files, observations) you derive from the conversation.
 >
-> **When invoked manually** (user typed `/capture-retro`): write the retro for the work just completed in this same session.
+> **When invoked manually** (user typed `/capture-retro`): write the retro for the work just completed in this same session. Derive the parent session id from your own most-recent transcript file (Step 1 has the command).
 
-## Step 1 — Pick a Topic slug
+## Step 1 — Pick a Topic slug and resolve the parent session id
 
-Choose a short kebab-case identifier (3-5 words) for the body of work this session contributed to. Examples: `auth-refactor-token-rotation`, `snowflake-pipeline-migration`, `openrct2-ride-pricing`, `claude-code-retro-system`.
+**Topic slug**: a short kebab-case identifier (3-5 words) for the body of work this session contributed to. Examples: `auth-refactor-token-rotation`, `snowflake-pipeline-migration`, `openrct2-ride-pricing`, `claude-code-retro-system`. The Topic slug links related retros across sessions, so prefer reusing an existing one if it applies. Briefly check the retros dir (computed in Step 2) for recent retros from this same project — if one matches the current work, reuse its slug verbatim.
 
-The Topic slug is what links related retros across sessions, so prefer reusing an existing one if it applies. Briefly check the retros dir (computed in Step 2) for recent retros from this same project — if one matches the current work, reuse its Topic slug verbatim.
+**Parent session id**: the id of the original session this retro is about — *not* this fork session.
+
+- **When invoked from the auto-retro hook**: the invocation message gives you the parent session id explicitly. Use that value verbatim.
+- **When invoked manually** (`/capture-retro`): derive it from the most-recently-modified transcript file:
+  ```bash
+  basename $(ls -t ~/.claude/projects/-Users-zolat/*.jsonl 2>/dev/null | head -1) .jsonl
+  ```
+  If derivation fails (no transcripts found), leave the Session field blank.
 
 ## Step 2 — Compute the file path
 
@@ -38,15 +45,32 @@ For the file header, also capture the human-readable datetime:
 date +"%Y-%m-%d %H:%M"
 ```
 
-## Step 3 — Capture metadata
+## Step 3 — Check for prior retros from this session
 
+Before writing, scan the retro dir from Step 2 for files containing `Session: <parent-session-id>` (your parent session id from Step 1):
+
+```bash
+grep -l "^Session: <parent-session-id>$" "$retro_dir"/*.md 2>/dev/null
+```
+
+**If any matches**, read them. They are prior snapshots of this same session — your job is to write something that **adds to** them, not repeats them. Specifically:
+
+- In Context, note the chain: "Continuation of `<prior-filename>` — new work since: <one-line summary>".
+- In observations, capture only what's genuinely new since the prior retro. Skip anything already covered.
+- If nothing meaningful has happened since the prior retro, say so and write a one-bullet retro confirming the current state. Don't pad.
+
+**If no matches**, this is the first retro for the session — proceed normally.
+
+## Step 4 — Capture metadata
+
+- **Session** — the parent session id from Step 1 (leave blank if derivation failed).
 - **Topic** — the slug from step 1.
 - **Branch** — the current git branch (run `git rev-parse --abbrev-ref HEAD` if you are inside a git repo, otherwise leave empty).
 - **CWD** — the working directory of the session.
 - **Duration** — a rough estimate.
 - **Key files** — the notable files this session touched.
 
-## Step 4 — Capture observations
+## Step 5 — Capture observations
 
 Write in **retro-meeting voice** — the kind of thing a dev would actually raise verbally at a retro. Brief, punchy, focused on what's worth flagging. **Not** comprehensive documentation. The reader of these is reviewing many retros at once via `/retro`; verbose entries get skimmed and lose impact.
 
@@ -78,12 +102,13 @@ Example: *"Added a Clear All button to the sticky notes demo. Pill-style seconda
 - **You are the agent that did the work** — write from your own subjective signal of what surprised you, what dragged, what felt off. You don't need to re-read the transcript; you remember.
 - **Do not** modify CLAUDE.md, memory files, skills, or any file other than the retro file.
 
-## Step 5 — Write the file
+## Step 6 — Write the file
 
 File format (skip any section that doesn't apply):
 
 ```markdown
 # Retro: <YYYY-MM-DD HH:MM>
+Session: <parent-session-id>
 Topic: <slug>
 Branch: <branch or empty>
 CWD: <cwd>
@@ -91,7 +116,7 @@ Duration: <estimate>
 Key files: <comma-separated>
 
 ## Context
-<2–4 sentences describing what the session was about, retro-meeting voice>
+<2–4 sentences describing what the session was about, retro-meeting voice. If this is a continuation of a prior retro from the same session, lead with: "Continuation of `<prior-filename>` — new work since: …".>
 
 ## Learnings
 - <one short thought>

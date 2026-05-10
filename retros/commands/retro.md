@@ -44,12 +44,13 @@ If more than ten unprocessed retros exist, ask the user whether to review all of
 
 Group the retros into bodies of work using these signals, in order of strength:
 
-1. Identical Topic slug — strongest.
-2. Same Branch — strong; common case for feature work.
-3. Same CWD with close time proximity — medium.
-4. Significant overlap in Key files — weak.
+1. Identical `Session:` id — strongest (definitely the same continuous session, possibly multiple snapshots of it).
+2. Identical Topic slug — very strong (related work across sessions).
+3. Same Branch — strong; common case for feature work.
+4. Same CWD with close time proximity — medium.
+5. Significant overlap in Key files — weak.
 
-Tolerate slug variation: "auth refactor" and "auth refactor — token rotation" are the same body of work. Cluster on substring or near-match.
+Tolerate slug variation: "auth refactor" and "auth refactor — token rotation" are the same body of work. Cluster on substring or near-match. When multiple retros share a `Session:` id, present them in chronological order — they're a chain (the later ones should reference the earlier via "Continuation of …" in their Context).
 
 Surface the grouping to the user before going deeper. Format:
 
@@ -118,21 +119,34 @@ For each item the user wants to act on, propose a concrete change in one of thes
 
 One action at a time. Always show the diff or change before applying.
 
-## Step 5 — Mark processed
+## Step 5 — Mark processed and archive
 
-Append to each reviewed retro file:
+For each reviewed retro:
 
-```markdown
-## Processed: YYYY-MM-DD
+1. Append the Processed section to the file:
 
-### Actions taken
-- <action description with target file>
+   ```markdown
+   ## Processed: YYYY-MM-DD
 
-### Items discussed but not acted on
-- <description and reason>
-```
+   ### Actions taken
+   - <action description with target file>
 
-If nothing was acted on for a given retro, the "Items discussed but not acted on" section still goes in — that's value capture for the next review cycle.
+   ### Items discussed but not acted on
+   - <description and reason>
+   ```
+
+   (If nothing was acted on, keep the "Items discussed but not acted on" section anyway — that's value capture for next time.)
+
+2. Move the file into the `archive/` subdirectory of the retros dir:
+
+   ```bash
+   mkdir -p "$retro_dir/archive"
+   mv "$retro_dir/<filename>" "$retro_dir/archive/"
+   ```
+
+   This keeps the active retros dir lean (only unprocessed entries) so `/retro` is fast to load and the statusline count reflects just the review backlog. Archived retros remain searchable via `rg` indefinitely; they're moved, not deleted.
+
+The `*.md` glob in Step 1 doesn't recurse, so archived retros are automatically excluded from future `/retro` scans without needing extra filter logic.
 
 ## Step 6 — Summary
 

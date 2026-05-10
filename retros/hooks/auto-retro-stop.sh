@@ -83,7 +83,7 @@ nohup claude -p \
     --permission-mode bypassPermissions \
     --allowedTools "Bash,Read,Write,Glob,Grep" \
     -- \
-    "Invoke the capture-retro skill to write a retrospective for the session you just resumed. Derive the topic slug, branch, CWD, duration, key files, and observations from the conversation context — that is your source of truth. Skip sections that don't apply." \
+    "Invoke the capture-retro skill to write a retrospective for the session you just resumed. The parent session id is ${SESSION_ID} — use this exact value for the Session field in the retro header. Derive everything else (topic slug, branch, CWD, duration, key files, observations) from the conversation context. Skip sections that don't apply." \
     > "$LOG" 2>&1 &
 
 # Detach the background job so it survives the hook's exit.
