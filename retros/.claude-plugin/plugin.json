@@ -1,7 +1,7 @@
 {
   "name": "retros",
   "description": "Auto-captures a retrospective at the end of every substantive Claude Code session via a Stop hook that spawns a fork-resumed `claude -p` subprocess. The fork inherits the parent's full transcript so retros have real subjective signal. Provides /retro for scrum-style review of accumulated retros, surfacing patterns and proposing structural follow-ups (CLAUDE.md edits, memory entries, skill changes, tooling unblocks). Retros are stored at ~/.claude/retros/.",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "author": {
     "name": "zolat"
   },

@@ -8,6 +8,7 @@ See the [repo-level README](../README.md) for what it does, how to install on a 
 
 - `commands/capture-retro.md` — the skill that writes a single retro file. Invoked automatically by the Stop hook (or manually via `/capture-retro`).
 - `commands/retro.md` — the scrum-style review facilitator. Loads unprocessed retros, groups them, surfaces patterns, proposes actions.
+- `commands/auto-retro.md` — autonomous variant of `/retro`. Auto-applies low-risk changes the scrum master is confident about, defers the rest to a per-run summary file. Never asks the user anything — safe to invoke from `/loop` or any background context. Summary files are themselves first-class retros: they land in the same `/retro` queue and the unprocessed-retros count alongside raw `/capture-retro` retros, where the human can review and apply (or reject) any deferred items.
 - `hooks/auto-retro-stop.sh` — the Stop hook. Spawns the fork-resumed `claude -p ...` subprocess. Documented inline.
 - `hooks/hooks.json` — registers the Stop hook with the harness.
 - `.claude-plugin/plugin.json` — manifest.

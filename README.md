@@ -62,6 +62,7 @@ Push this repo to GitHub, then on each machine:
 
 - **`/capture-retro`** — manually invoke a retro for the current session. Picks a topic slug, computes the path (project `.claude/retros/` or user-level), writes the file. Normally fires automatically; manual invocation is for edge cases.
 - **`/retro`** — review the current project's unprocessed retros, or pass `--global` to review user-level (no-project) ones. Groups by body of work, surfaces patterns, diagnoses with conviction, proposes concrete actions.
+- **`/auto-retro`** — autonomous variant of `/retro`. Conservative auto-apply (memory entries, additive project CLAUDE.md edits, no-action items); everything ambiguous or high-blast-radius is deferred to a per-run summary file at `<retros>/auto-retro-<datetime>.md`. Never asks the user anything — safe to drop into `/loop` or any background context. Same `--global` flag for user-level scope. Summary files are themselves first-class retros — they appear in the `/retro` queue and the unprocessed-retros counter alongside raw `/capture-retro` retros, so deferred items get reviewed by the human in the next `/retro` pass.
 
 Other projects' retros are never visible from inside a project — `cd` to that project to review them.
 
@@ -105,6 +106,7 @@ The snippet expects `$cwd` to be set earlier in your statusline script (the defa
 
 - **Project retros** (default when session is in a git repo): `<project_root>/.claude/retros/<datetime>-<topic-slug>.md` — markdown, append-only.
 - **User-level retros** (sessions outside any git repo): `~/.claude/retros/<datetime>-<topic-slug>.md`.
+- **Auto-retro summaries** (one per `/auto-retro` run): `<retros_dir>/auto-retro-<datetime>.md` — same dir as the retros they reviewed. First-class retros from `/retro`'s and the statusline counter's perspective; the only file that treats them differently is `/auto-retro` itself, which skips them on subsequent runs to avoid a self-feeding loop.
 - **Markers** (hook dedup): `~/.claude/retros/.captured-<session-id>` — always user-level, hidden, one per session. Internal bookkeeping; not user-facing.
 - **Fork debug logs**: `/tmp/retro-fork-<session-id>.log`.
 

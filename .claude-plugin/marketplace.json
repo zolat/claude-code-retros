@@ -10,7 +10,7 @@
       "name": "retros",
       "description": "Auto-captures a retrospective at the end of every substantive Claude Code session via a Stop hook + fork-resumed `claude -p` subprocess. Provides /retro for scrum-style review of accumulated retros and proposed structural follow-ups.",
       "source": "./retros",
-      "version": "0.1.0",
+      "version": "0.4.0",
       "category": "productivity",
       "tags": ["retrospective", "hook", "workflow", "review"]
     }
